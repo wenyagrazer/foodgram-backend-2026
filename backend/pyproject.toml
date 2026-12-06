@@ -1,9 +1,12 @@
 [project]
-name = "foodgram-backend-2026"
-version = "0.1.0"
-description = "Add your description here"
-readme = "README.md"
+name = "foodgram-backend"
+version = "1.0.0"
+description = "REST API backend for Foodgram"
 requires-python = ">=3.12"
 dependencies = [
-    "django>=6.1.4",
+    "Django==6.1.4",
+    "djangorestframework==3.18.3",
+    "psycopg[binary]>=3.2,<4",
+    "Pillow>=11.0,<13",
+    "gunicorn>=23.0,<28",
 ]
