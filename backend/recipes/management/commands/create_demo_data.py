@@ -275,7 +275,7 @@ class Command(BaseCommand):
                 "Сначала выполните load_ingredients."
             )
 
-        images_dir = Path(__file__).resolve().parents[3] / "seed_media" / "recipes"
+        images_dir = Path(__file__).resolve().parents[3] / "photo" / "recipes"
         created_users = 0
         created_recipes = 0
         updated_recipes = 0
