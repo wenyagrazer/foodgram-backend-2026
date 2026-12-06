@@ -1,0 +1,57 @@
+name: Foodgram checks
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  backend-checks:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: foodgram
+          POSTGRES_USER: foodgram
+          POSTGRES_PASSWORD: foodgram
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U foodgram -d foodgram"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      SECRET_KEY: ci-only-secret-key
+      DEBUG: "False"
+      ALLOWED_HOSTS: localhost,127.0.0.1
+      DB_NAME: foodgram
+      DB_USER: foodgram
+      DB_PASSWORD: foodgram
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Check Django configuration
+        run: python manage.py check
+      - name: Apply migrations
+        run: python manage.py migrate --noinput
+      - name: Load ingredient catalog
+        working-directory: .
+        run: python backend/manage.py load_ingredients
+      - name: Run Django tests
+        run: python manage.py test
