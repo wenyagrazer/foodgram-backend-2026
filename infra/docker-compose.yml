@@ -35,15 +35,8 @@ services:
         python manage.py load_ingredients &&
         python manage.py collectstatic --noinput &&
         gunicorn foodgram.wsgi:application --bind 0.0.0.0:8000 --reload
-    environment:
-      SECRET_KEY: ${SECRET_KEY:-dev-foodgram-secret-key-change-before-deploy}
-      DEBUG: ${DEBUG:-True}
-      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,backend}
-      DB_NAME: ${POSTGRES_DB:-app}
-      DB_USER: ${POSTGRES_USER:-app}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:-secret}
-      DB_HOST: postgres
-      DB_PORT: 5432
+    env_file:
+      - .env
     ports:
       - "8000:8000"
     volumes:

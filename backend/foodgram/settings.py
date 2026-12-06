@@ -10,17 +10,16 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
-import os
 from pathlib import Path
+
+from foodgram.config import config
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-change-me-before-deploy")
-DEBUG = os.getenv("DEBUG", "False").lower() == "true"
+SECRET_KEY = config.SECRET_KEY.get_secret_value()
+DEBUG = config.DEBUG
 ALLOWED_HOSTS = [
-    host.strip()
-    for host in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1,backend").split(",")
-    if host.strip()
+    host.strip() for host in config.ALLOWED_HOSTS.split(",") if host.strip()
 ]
 
 INSTALLED_APPS = [
@@ -66,15 +65,15 @@ TEMPLATES = [
 WSGI_APPLICATION = "foodgram.wsgi.application"
 ASGI_APPLICATION = "foodgram.asgi.application"
 
-if os.getenv("DB_HOST"):
+if config.DB_HOST:
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
-            "NAME": os.getenv("DB_NAME", "app"),
-            "USER": os.getenv("DB_USER", "app"),
-            "PASSWORD": os.getenv("DB_PASSWORD", "secret"),
-            "HOST": os.getenv("DB_HOST", "postgres"),
-            "PORT": os.getenv("DB_PORT", "5432"),
+            "NAME": config.DB_NAME,
+            "USER": config.DB_USER,
+            "PASSWORD": config.DB_PASSWORD.get_secret_value(),
+            "HOST": config.DB_HOST,
+            "PORT": str(config.DB_PORT),
             "CONN_MAX_AGE": 60,
         }
     }

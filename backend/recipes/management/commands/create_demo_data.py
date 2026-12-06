@@ -3,6 +3,7 @@ from io import BytesIO
 from django.contrib.auth import get_user_model
 from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand, CommandError
+from foodgram.config import config
 from PIL import Image, ImageDraw
 
 from recipes.models import Ingredient, Recipe, RecipeIngredient
@@ -35,10 +36,11 @@ class Command(BaseCommand):
                 "last_name": "Повар",
             },
             {
-                "email": "admin@foodgram.local",
-                "username": "demo_admin",
-                "first_name": "Администратор",
-                "last_name": "Foodgram",
+                "email": config.ADMIN_EMAIL,
+                "username": config.ADMIN_USERNAME,
+                "first_name": config.ADMIN_FIRST_NAME,
+                "last_name": config.ADMIN_LAST_NAME,
+                "is_admin": True,
             },
         ]
 
@@ -55,18 +57,38 @@ class Command(BaseCommand):
             user, created = user_model.objects.get_or_create(
                 email=user_data["email"],
                 defaults={
-                    **user_data,
-                    "is_staff": index == 2,
-                    "is_superuser": index == 2,
+                    **{
+                        key: value
+                        for key, value in user_data.items()
+                        if key != "is_admin"
+                    },
+                    "is_staff": user_data.get("is_admin", False),
+                    "is_superuser": user_data.get("is_admin", False),
                 },
             )
             if created:
-                user.set_password("FoodgramDemo123!")
+                user.set_password(
+                    config.ADMIN_PASSWORD.get_secret_value()
+                    if user_data.get("is_admin")
+                    else "FoodgramDemo123!"
+                )
                 user.save(update_fields=["password"])
-            elif index == 2 and not user.is_staff:
-                user.is_staff = True
-                user.is_superuser = True
-                user.save(update_fields=["is_staff", "is_superuser"])
+            elif user_data.get("is_admin"):
+                update_fields = []
+                if not user.is_staff:
+                    user.is_staff = True
+                    update_fields.append("is_staff")
+                if not user.is_superuser:
+                    user.is_superuser = True
+                    update_fields.append("is_superuser")
+
+                admin_password = config.ADMIN_PASSWORD.get_secret_value()
+                if not user.check_password(admin_password):
+                    user.set_password(admin_password)
+                    update_fields.append("password")
+
+                if update_fields:
+                    user.save(update_fields=update_fields)
 
             if not Recipe.objects.filter(author=user).exists():
                 recipe = Recipe.objects.create(
@@ -97,9 +119,13 @@ class Command(BaseCommand):
             self.style.SUCCESS("Демонстрационные пользователи и рецепты готовы.")
         )
         self.stdout.write(
-            "Email для входа: demo@foodgram.local / chef@foodgram.local / admin@foodgram.local"
+            "Email для входа: demo@foodgram.local / chef@foodgram.local / "
+            f"{config.ADMIN_EMAIL}"
         )
-        self.stdout.write("Пароль для новых demo-аккаунтов: FoodgramDemo123!")
         self.stdout.write(
-            "Учетная запись admin@foodgram.local имеет права администратора."
+            "Пароль для demo-пользователей: FoodgramDemo123!; "
+            "пароль администратора задаётся через ADMIN_PASSWORD."
+        )
+        self.stdout.write(
+            f"Учетная запись {config.ADMIN_EMAIL} имеет права администратора."
         )
