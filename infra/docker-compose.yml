@@ -10,9 +10,9 @@ services:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-app}
-      POSTGRES_USER: ${POSTGRES_USER:-app}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-secret}
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
     ports:
       - "5432:5432"
     volumes:
@@ -27,15 +27,7 @@ services:
     build:
       context: ../backend
     restart: unless-stopped
-    command:
-      - sh
-      - -c
-      - |
-        python manage.py migrate --noinput &&
-        python manage.py load_ingredients &&
-        python manage.py collectstatic --noinput &&
-        gunicorn foodgram.wsgi:application --bind 0.0.0.0:8000 --reload
-    env_file:
+    env_file: 
       - .env
     ports:
       - "8000:8000"

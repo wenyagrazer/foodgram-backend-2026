@@ -5,8 +5,6 @@ from foodgram.config import config
 
 
 class Command(BaseCommand):
-    help = "Создаёт администратора или обновляет существующую учётную запись"
-
     @transaction.atomic
     def handle(self, *args, **options):
         email = config.ADMIN_EMAIL.strip()
@@ -53,3 +51,8 @@ class Command(BaseCommand):
 
         if update_fields:
             user.save(update_fields=update_fields)
+
+        action = "создан" if created else "обновлён"
+        self.stdout.write(
+            self.style.SUCCESS(f"Администратор {email} успешно {action}.")
+        )

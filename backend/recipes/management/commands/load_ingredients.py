@@ -8,8 +8,6 @@ from recipes.models import Ingredient
 
 
 class Command(BaseCommand):
-    help = "Загружает справочник ингредиентов из data/ingredients.json"
-
     def add_arguments(self, parser):
         parser.add_argument("--file", dest="file_path", help="Путь к JSON-файлу")
 
@@ -52,9 +50,3 @@ class Command(BaseCommand):
                 created += 1
             else:
                 existing += 1
-
-        self.stdout.write(
-            self.style.SUCCESS(
-                f"Ингредиенты загружены из {source}: добавлено {created}, уже было {existing}."
-            )
-        )

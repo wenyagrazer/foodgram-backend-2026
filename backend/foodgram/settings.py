@@ -65,26 +65,17 @@ TEMPLATES = [
 WSGI_APPLICATION = "foodgram.wsgi.application"
 ASGI_APPLICATION = "foodgram.asgi.application"
 
-if config.DB_HOST:
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.postgresql",
-            "NAME": config.DB_NAME,
-            "USER": config.DB_USER,
-            "PASSWORD": config.DB_PASSWORD.get_secret_value(),
-            "HOST": config.DB_HOST,
-            "PORT": str(config.DB_PORT),
-            "CONN_MAX_AGE": 60,
-        }
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": config.DB_NAME,
+        "USER": config.DB_USER,
+        "PASSWORD": config.DB_PASSWORD.get_secret_value(),
+        "HOST": config.DB_HOST,
+        "PORT": str(config.DB_PORT),
+        "CONN_MAX_AGE": 60,
     }
-else:
-    # Convenient local fallback. Docker Compose always sets DB_HOST and uses PostgreSQL.
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BASE_DIR / "db.sqlite3",
-        }
-    }
+}
 
 AUTH_USER_MODEL = "users.User"
 AUTH_PASSWORD_VALIDATORS = [
