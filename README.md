@@ -5,3 +5,5 @@
 
 По адресу http://localhost изучите фронтенд веб-приложения, а по адресу http://localhost/api/docs/ — спецификацию API
 
+Ссылка на DockerHub: https://hub.docker.com/r/wenyagrazer/foodgram-backend-2026
+
