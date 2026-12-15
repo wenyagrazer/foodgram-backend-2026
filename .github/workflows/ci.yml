@@ -1,0 +1,17 @@
+name: Foodgram CI
+
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Build backend
+        run: docker build -t foodgram-backend ./backend
+
+      - name: Build frontend
+        run: docker build -t foodgram-frontend ./frontend
