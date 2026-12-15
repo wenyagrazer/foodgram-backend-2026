@@ -124,7 +124,6 @@ class RecipeWriteSerializer(serializers.ModelSerializer):
         return values
 
     def validate(self, attrs):
-        # The project API checks ingredients on PATCH as well as on POST.
         if self.instance is not None and "ingredients" not in attrs:
             raise serializers.ValidationError(
                 {"ingredients": "Это поле обязательно при обновлении рецепта."}
